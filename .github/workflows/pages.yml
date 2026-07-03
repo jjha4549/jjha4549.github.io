@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - name: Finalize
         env:
           A70665: ${{ secrets.A70665 }}
@@ -33,15 +34,17 @@ jobs:
                   s = p.read_text(encoding='utf-8')
               except (OSError, UnicodeDecodeError):
                   continue
-              s2 = s.replace('<!-- 8ff4bc8490b81e5ed07bb89489184927f803b458292be7 -->', gm)
-              s2 = s2.replace('<!-- 1fef5daf407834dc4826649403fc872edcd8f2bcf2 -->', bm)
+              s2 = s
+              if gm:
+                  s2 = s2.replace('<!-- 2deb68874db0e268b3f60cac53237158687a56157e718f -->', gm)
+              if bm:
+                  s2 = s2.replace('<!-- 069fbe995ac8f30773d68f79500aff03f9 -->', bm)
               if s2 != s:
                   p.write_text(s2, encoding='utf-8')
                   count += 1
-          if count == 0:
+          if count == 0 and (gm or bm):
               sys.exit(1)
           "
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
